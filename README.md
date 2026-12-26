@@ -33,3 +33,10 @@ Paper trading only. Auto-trading with real money is not implemented. Do not trea
 3. Walk-forward backtesting and alerts.
 4. Authentication, encrypted secrets, audit logs and deployment hardening.
 5. Broker integration only after explicit authorization, compliance review and extensive paper testing.
+
+## Experiment risk controls
+- Dynamic rule-based risk selection stays within a configured 1%-11% band and lowers the selected risk as volatility rises. It is a transparent heuristic, not a trained AI model.
+- The experiment loss stop is measured against the cycle's initial equity. The default hard stop is 11%; the API can be configured lower.
+- Endpoint: `POST /api/risk/evaluate` with `initial_equity`, `current_equity`, and `volatility_pct`. Optional controls: `min_risk_pct` and `max_loss_pct`.
+- A stop response means the app should block new paper entries. It cannot guarantee realized losses stay exactly within the threshold because gaps, slippage, fees, and execution delays can exceed it.
+- This endpoint currently evaluates risk; it does not yet automatically liquidate positions or connect to a broker. Real-money trading remains disabled.
