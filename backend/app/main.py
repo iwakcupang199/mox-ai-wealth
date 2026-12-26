@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from .engine import validate_order
+from .risk import assess_experiment_risk
 
 ROOT=Path(__file__).resolve().parents[2]
 DB=Path(os.getenv("MOX_DB_PATH",str(Path(__file__).resolve().parents[1]/"mox.db")))
@@ -30,7 +31,7 @@ class Analysis(BaseModel):
 class Backtest(BaseModel):
     symbol:str="DEMO"
     starting_cash:float=Field(default=100000000,gt=0)
-@app.get("/api/health")
+@app.post("/api/risk/evaluate")\ndef risk_evaluate(req:RiskCheck):\n    try:\n        result=assess_experiment_risk(req.initial_equity,req.current_equity,req.volatility_pct,req.min_risk_pct,req.max_loss_pct)\n        return result.__dict__\n    except ValueError as exc:\n        raise HTTPException(400,str(exc))\n@app.get("/api/health")
 def health(): return {"status":"ok","data_mode":"hybrid-demo-fallback","real_money_execution":False}
 @app.get("/api/market")
 def market():
